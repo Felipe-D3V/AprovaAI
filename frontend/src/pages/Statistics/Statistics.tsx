@@ -1,10 +1,40 @@
 import StatCard from "../../components/Statistics/StatCard";
 import SubjectPerformance from "../../components/Statistics/SubjectPerformance";
 import AuthLayout from "../../components/Layout/AuthLayout/AuthLayout";
+import { useEffect, useState } from "react";
+import { getStatistics } from "../../services/statisticsService";
+import type { Statistic } from "../../types/Statistic";
 
 
 
 export default function Statistics(){
+
+    const [statistics, setStatistics] = useState<Statistic | null>(null);
+
+    useEffect(() => {
+
+    async function loadStatistics() {
+
+        try {
+
+            const data = await getStatistics();
+
+            setStatistics(data);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao carregar estatísticas:",
+                error
+            );
+
+        }
+
+    }
+
+    loadStatistics();
+
+    }, []);
 
     return (
 
@@ -48,22 +78,22 @@ export default function Statistics(){
 
                     <StatCard
                         title="Questões Resolvidas"
-                        value="342"
+                        value={String(statistics?.totalAnswered ?? 0)}
                         description="Total realizado"
                     />
 
 
                     <StatCard
                         title="Taxa de Acerto"
-                        value="78%"
-                        description="Últimas questões"
+                        value={`${statistics?.accuracy.toFixed(1) ?? "0.0"}%`}
+                        description="Taxa geral"
                     />
 
 
                     <StatCard
                         title="Sequência"
-                        value="12 dias"
-                        description="Estudando todos os dias"
+                        value={String(statistics?.correctAnswers ?? 0)}
+                        description="Respostas corretas"
                     />
 
 
@@ -93,32 +123,35 @@ export default function Statistics(){
                 ">
 
 
-                    <SubjectPerformance
-                        subject="Matemática"
-                        progress={65}
-                        color="bg-red-500"
-                    />
+        {statistics?.subjectStatistics.map((subject, index) => {
 
+        const subjectNames: Record<string, string> = {
+        MATEMATICA: "Matemática",
+        PORTUGUES: "Português",
+        NATUREZA: "Natureza",
+        HUMANAS: "Humanas"
+        };
 
-                    <SubjectPerformance
-                        subject="Português"
-                        progress={82}
-                        color="bg-blue-500"
-                    />
+        const colors = [
+        "bg-red-500",
+        "bg-blue-500",
+        "bg-green-500",
+        "bg-yellow-500"
+        ];
 
+        return (
+        <SubjectPerformance
+            key={subject.subject}
+            subject={
+                subjectNames[subject.subject]
+                ?? subject.subject
+            }
+            progress={subject.accuracy}
+            color={colors[index % colors.length]}
+        />
+        );
 
-                    <SubjectPerformance
-                        subject="Natureza"
-                        progress={70}
-                        color="bg-green-500"
-                    />
-
-
-                    <SubjectPerformance
-                        subject="Humanas"
-                        progress={75}
-                        color="bg-yellow-500"
-                    />
+})}
 
 
                 </div>

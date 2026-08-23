@@ -1,19 +1,80 @@
+import { useEffect, useState } from "react";
+
 import SubjectProgress from "../../components/StudyPlan/SubjectProgress";
 import AuthLayout from "../../components/Layout/AuthLayout/AuthLayout";
 
+import {
+    getStudyPlan,
+    completeTopic
+} from "../../services/studyPlanService";
 
-export default function StudyPlan(){
+import type {
+    StudyPlan as StudyPlanType
+} from "../../types/StudyPlan";
+
+
+export default function StudyPlan() {
+
+    const [studyPlan, setStudyPlan] =
+        useState<StudyPlanType | null>(null);
+
+
+    useEffect(() => {
+
+        async function loadStudyPlan() {
+
+            try {
+
+                const data = await getStudyPlan();
+
+                setStudyPlan(data);
+
+            } catch (error) {
+
+                console.error(
+                    "Erro ao carregar plano de estudos:",
+                    error
+                );
+
+            }
+
+        }
+
+        loadStudyPlan();
+
+    }, []);
+
+
+    async function handleCompleteTopic(topicId: number) {
+
+        try {
+
+            await completeTopic(topicId);
+
+            const data = await getStudyPlan();
+
+            setStudyPlan(data);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao concluir tópico:",
+                error
+            );
+
+        }
+
+    }
+
 
     return (
 
         <AuthLayout>
 
-
             <div className="
                 max-w-7xl
                 mx-auto
             ">
-
 
                 <h1 className="
                     text-4xl
@@ -23,7 +84,6 @@ export default function StudyPlan(){
                     Minha Trilha de Estudos 📚
                 </h1>
 
-
                 <p className="
                     text-gray-500
                     mb-10
@@ -32,72 +92,29 @@ export default function StudyPlan(){
                 </p>
 
 
-
-
                 <div className="
                     grid
                     md:grid-cols-2
                     gap-8
                 ">
 
+                    {studyPlan?.subjects.map((subject) => (
 
-                    <SubjectProgress
-                        subject="Matemática"
-                        progress={60}
-                        topics={[
-                            "Função do 1º Grau",
-                            "Equações",
-                            "Geometria",
-                            "Probabilidade"
-                        ]}
-                    />
+                        <SubjectProgress
+                            key={subject.subject}
+                            subject={subject.subject}
+                            progress={subject.progress}
+                            topics={subject.topics}
+                            onCompleteTopic={handleCompleteTopic}
+                        />
 
-
-
-                    <SubjectProgress
-                        subject="Português"
-                        progress={75}
-                        topics={[
-                            "Interpretação de Texto",
-                            "Gramática",
-                            "Redação",
-                            "Literatura"
-                        ]}
-                    />
-
-
-
-                    <SubjectProgress
-                        subject="Natureza"
-                        progress={45}
-                        topics={[
-                            "Cinemática",
-                            "Biologia Celular",
-                            "Química Orgânica"
-                        ]}
-                    />
-
-
-
-                    <SubjectProgress
-                        subject="Humanas"
-                        progress={50}
-                        topics={[
-                            "História do Brasil",
-                            "Geografia",
-                            "Filosofia"
-                        ]}
-                    />
-
+                    ))}
 
                 </div>
 
-
             </div>
-
 
         </AuthLayout>
 
     );
-
 }

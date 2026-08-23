@@ -2,24 +2,36 @@ import Card from "../UI/Card/Card";
 import ProgressBar from "../UI/ProgressBar/ProgressBar";
 import StudyTopic from "./StudyTopic";
 
+import type { StudyPlanTopic } from "../../types/StudyPlan";
+
 
 interface SubjectProgressProps {
+
     subject: string;
+
     progress: number;
-    topics: string[];
+
+    topics: StudyPlanTopic[];
+
+    onCompleteTopic: (
+        topicId: number
+    ) => void;
+
 }
 
 
 export default function SubjectProgress({
+
     subject,
     progress,
-    topics
-}: SubjectProgressProps){
+    topics,
+    onCompleteTopic
+
+}: SubjectProgressProps) {
 
     return (
 
         <Card>
-
 
             <h2 className="
                 text-xl
@@ -42,18 +54,16 @@ export default function SubjectProgress({
                 </span>
 
                 <span className="font-semibold">
-                    {progress}%
+                    {progress.toFixed(1)}%
                 </span>
 
             </div>
 
 
-
-            <ProgressBar 
+            <ProgressBar
                 progress={progress}
                 color="bg-blue-600"
             />
-
 
 
             <div className="
@@ -62,12 +72,15 @@ export default function SubjectProgress({
             ">
 
                 {
-                    topics.map((topic,index)=>(
+                    topics.map((topic) => (
 
                         <StudyTopic
-                            key={index}
-                            title={topic}
-                            completed={index < 2}
+                            key={topic.id}
+                            title={topic.topic}
+                            completed={topic.completed}
+                            onClick={() =>
+                                onCompleteTopic(topic.id)
+                            }
                         />
 
                     ))

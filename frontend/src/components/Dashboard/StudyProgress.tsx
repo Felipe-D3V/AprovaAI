@@ -1,8 +1,14 @@
 import Card from "../UI/Card/Card";
 import ProgressBar from "../UI/ProgressBar/ProgressBar";
 
+interface StudyProgressProps {
+    progress: number;
+}
 
-export default function StudyProgress(){
+
+export default function StudyProgress({
+    progress
+}: StudyProgressProps) {
 
     return (
 
@@ -28,13 +34,13 @@ export default function StudyProgress(){
                 </span>
 
                 <span>
-                    72%
+                    {progress.toFixed(1)}%
                 </span>
 
             </div>
 
 
-            <ProgressBar progress={72}/>
+            <ProgressBar progress={progress}/>
 
 
         </Card>

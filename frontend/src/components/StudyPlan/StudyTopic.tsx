@@ -1,31 +1,48 @@
 interface StudyTopicProps {
 
-    title:string;
-    completed:boolean;
+    title: string;
+
+    completed: boolean;
+
+    onClick: () => void;
 
 }
 
 
 export default function StudyTopic({
+
     title,
-    completed
-}:StudyTopicProps){
+    completed,
+    onClick
+
+}: StudyTopicProps) {
 
 
     return (
 
-        <div className="
-            flex
-            items-center
-            gap-3
-            text-gray-700
-        ">
-
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={completed}
+            className="
+                w-full
+                flex
+                items-center
+                gap-3
+                text-gray-700
+                text-left
+                p-2
+                rounded-lg
+                hover:bg-gray-100
+                transition
+                disabled:cursor-default
+            "
+        >
 
             <span>
 
                 {
-                    completed 
+                    completed
                     ? "✅"
                     : "○"
                 }
@@ -34,11 +51,13 @@ export default function StudyTopic({
 
 
             <span>
+
                 {title}
+
             </span>
 
 
-        </div>
+        </button>
 
     );
 

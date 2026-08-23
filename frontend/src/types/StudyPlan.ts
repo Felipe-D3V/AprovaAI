@@ -1,9 +1,27 @@
-export interface StudyPlan {
+export interface StudyPlanTopic {
+
+    id: number;
+
+    topic: string;
+
+    completed: boolean;
+
+}
+
+export interface StudyPlanSubject {
 
     subject: string;
 
     progress: number;
 
-    topics: string[];
+    topics: StudyPlanTopic[];
+
+}
+
+export interface StudyPlan {
+
+    id: number;
+
+    subjects: StudyPlanSubject[];
 
 }

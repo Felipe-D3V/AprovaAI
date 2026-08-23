@@ -38,7 +38,7 @@ export default function SubjectPerformance({
 
 
                 <span>
-                    {progress}%
+                    {progress.toFixed(1)}%
                 </span>
 
 

@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 
 
+import {getProgress} from "../../services/progressService";
+import { useEffect, useState } from "react";
 import WelcomeCard from "../../components/Dashboard/WelcomeCard";
 import StatsCard from "../../components/Dashboard/StatsCard";
 import SubjectCard from "../../components/Dashboard/SubjectCard";
@@ -12,10 +14,74 @@ import StudyProgress from "../../components/Dashboard/StudyProgress";
 import { useAuth } from "../../contexts/AuthContext";
 import QuickActions from "../../components/Dashboard/QuickActions";
 import AuthLayout from "../../components/Layout/AuthLayout/AuthLayout";
+import type { Progress } from "../../types/Progress";
+
+
+import {
+    getDashboard
+} from "../../services/dashboardService";
+
+import type {
+    Dashboard as DashboardType
+} from "../../types/Dashboard";
 
 
 export default function Dashboard(){
 
+    useEffect(() => {
+
+    async function loadProgress() {
+
+        try {
+
+            const data = await getProgress();
+
+            setProgress(data);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao carregar progresso:",
+                error
+            );
+
+        }
+
+    }
+
+    loadProgress();
+
+}, []);
+
+    const [dashboard, setDashboard] =
+    useState<DashboardType | null>(null);
+
+        useEffect(() => {
+
+    async function loadDashboard() {
+
+        try {
+
+            const data = await getDashboard();
+
+            setDashboard(data);
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao carregar dashboard:",
+                error
+            );
+
+        }
+
+    }
+
+    loadDashboard();
+
+}, []);
+
+    const [progress, setProgress] = useState<Progress | null>(null);
     const { user } = useAuth();
 
     const levelNames: Record<string, string> = {
@@ -24,10 +90,19 @@ export default function Dashboard(){
     ADVANCED: "Avançado"
 };
 
+const colors = [
+    "bg-red-500",
+    "bg-blue-500",
+    "bg-green-500",
+    "bg-yellow-500"
+];
+
     const currentLevel =
     levelNames[user?.level ?? "BEGINNER"] ?? "Iniciante";
     
     return (
+
+        
 <AuthLayout>
         
             
@@ -62,7 +137,7 @@ export default function Dashboard(){
                     <StatsCard
                         icon={<TrendingUp className="text-green-600"/>}
                         title="Evolução"
-                        value="+12%"
+                        value={`${progress?.accuracy?.toFixed(1) ?? 0}%`}
                     />
 
 
@@ -76,7 +151,9 @@ export default function Dashboard(){
 
 
 
-                <StudyProgress/>
+                <StudyProgress
+                 progress={dashboard?.studyPlanProgress ?? 0}
+                />
 
 
 
@@ -88,25 +165,16 @@ export default function Dashboard(){
                 ">
 
 
-                    <SubjectCard
-                        name="Matemática"
-                        progress={45}
-                        color="bg-red-500"
-                    />
+                    {dashboard?.subjects.map((subject, index) => (
 
+                <SubjectCard
+                    key={subject.subject}
+                    name={subject.subject}
+                    progress={subject.accuracy}
+                    color={colors[index % colors.length]}
+                />
 
-                    <SubjectCard
-                        name="Português"
-                        progress={80}
-                        color="bg-blue-500"
-                    />
-
-
-                    <SubjectCard
-                        name="Natureza"
-                        progress={60}
-                        color="bg-green-500"
-                    />
+                ))}
 
                     
                 </div>

@@ -1,9 +1,15 @@
-export interface Statistic {
-
-    questionsSolved: number;
-
+export interface SubjectStatistic {
+    subject: string;
+    totalAnswered: number;
+    correctAnswers: number;
+    wrongAnswers: number;
     accuracy: number;
+}
 
-    streak: number;
-
+export interface Statistic {
+    totalAnswered: number;
+    correctAnswers: number;
+    wrongAnswers: number;
+    accuracy: number;
+    subjectStatistics: SubjectStatistic[];
 }

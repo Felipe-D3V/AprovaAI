@@ -1,4 +1,4 @@
-import { api } from "./api";
+import  api  from "../api/api";
 import type { Diagnostic } from "../types/Diagnostic";
 
 export const getDiagnostic = async (): Promise<Diagnostic> => {
