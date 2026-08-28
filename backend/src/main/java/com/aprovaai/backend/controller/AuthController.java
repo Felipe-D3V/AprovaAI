@@ -9,6 +9,8 @@ import com.aprovaai.backend.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import com.aprovaai.backend.dto.request.ChangePasswordRequest;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/auth")
@@ -43,6 +45,38 @@ public ApiResponse<AuthResponse> login(
             .data(response)
             .build();
 
+}
+
+@PostMapping("/change-password")
+public ApiResponse<Void> changePassword(
+        @Valid @RequestBody ChangePasswordRequest request,
+        Authentication authentication
+) {
+
+    authService.changePassword(
+            request,
+            authentication
+    );
+
+    return ApiResponse.<Void>builder()
+            .success(true)
+            .message("Senha alterada com sucesso.")
+            .data(null)
+            .build();
+}
+
+@PostMapping("/logout-all")
+public ApiResponse<Void> logoutAll(
+        Authentication authentication
+) {
+
+    authService.logoutAll(authentication);
+
+    return ApiResponse.<Void>builder()
+            .success(true)
+            .message("Todas as sessões foram encerradas.")
+            .data(null)
+            .build();
 }
 
 }

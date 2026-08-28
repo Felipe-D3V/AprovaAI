@@ -80,6 +80,8 @@ export default function StudyPlan() {
                     text-4xl
                     font-bold
                     mb-3
+                    text-gray-900
+                    dark:text-white
                 ">
                     Minha Trilha de Estudos 📚
                 </h1>

@@ -1,11 +1,13 @@
 package com.aprovaai.backend.controller;
 
+import com.aprovaai.backend.dto.request.DeleteAccountRequest;
 import com.aprovaai.backend.dto.request.UpdateUserRequest;
 import com.aprovaai.backend.dto.response.UserResponse;
 import com.aprovaai.backend.entity.User;
 import com.aprovaai.backend.mapper.UserMapper;
 import com.aprovaai.backend.service.UserService;
 import com.aprovaai.backend.dto.response.ProgressResponse;
+import com.aprovaai.backend.dto.response.UserExportResponse;
 
 import jakarta.validation.Valid;
 
@@ -14,8 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -50,5 +50,30 @@ public class UserController {
     ) {
         return ResponseEntity.ok(userService.getProgress(user));
     }
+
+    @GetMapping("/me/export")
+    public ResponseEntity<UserExportResponse> exportMyData(
+        @AuthenticationPrincipal User user
+    ) {
+
+    return ResponseEntity.ok(
+            userService.exportMyData(user)
+    );
+
+}
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMyAccount(
+        @Valid @RequestBody DeleteAccountRequest request,
+        @AuthenticationPrincipal User user
+) {
+
+    userService.deleteMyAccount(
+            user,
+            request
+    );
+
+    return ResponseEntity.noContent().build();
+}
     
 }

@@ -1,20 +1,35 @@
 package com.aprovaai.backend.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
-import lombok.Data;
 import lombok.Builder;
+import lombok.Data;
 
 import java.util.List;
 
 @Data
 @Builder
-@JsonPropertyOrder({"id", "subject", "topic", "difficulty", "source", "year", "statement", "alternatives"})
+@JsonPropertyOrder({
+        "id",
+        "title",
+        "context",
+        "alternativesIntroduction",
+        "subject",
+        "topic",
+        "difficulty",
+        "source",
+        "year",
+        "files",
+        "alternatives"
+})
 public class QuestionResponse {
 
     private long id;
 
-    private String statement;
+    private String title;
+
+    private String context;
+
+    private String alternativesIntroduction;
 
     private String subject;
 
@@ -25,6 +40,8 @@ public class QuestionResponse {
     private String source;
 
     private Integer year;
+
+    private List<String> files;
 
     private List<AlternativeResponse> alternatives;
 }

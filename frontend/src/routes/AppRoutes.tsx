@@ -12,7 +12,8 @@ import Statistics from "../pages/Statistics/Statistics"
 import Profile from "../pages/Profile/Profile";
 import Settings from "../pages/Settings/Settings";
 import PrivateRoute from "./PrivateRoute";
-
+import History from "../pages/History/History";
+import QuestionReview from "../pages/QuestionReview/QuestionReview";
 
 export default function AppRoutes(){
 
@@ -65,6 +66,33 @@ export default function AppRoutes(){
 
 <Route
     path="/questions"
+    element={
+        <PrivateRoute>
+            <Questions />
+        </PrivateRoute>
+    }
+/>
+
+<Route
+    path="/history"
+    element={
+        <PrivateRoute>
+            <History />
+        </PrivateRoute>
+    }
+></Route>
+
+<Route
+    path="/questions/:id"
+    element={
+        <PrivateRoute>
+            <QuestionReview />
+        </PrivateRoute>
+    }
+/>
+
+<Route
+    path="/questions/:id/solve"
     element={
         <PrivateRoute>
             <Questions />

@@ -51,6 +51,8 @@ export default function Statistics(){
                     text-4xl
                     font-bold
                     mb-3
+                    text-gray-900
+                    dark:text-white
                 ">
                     Minhas Estatísticas 📊
                 </h1>
@@ -110,6 +112,8 @@ export default function Statistics(){
                     text-2xl
                     font-bold
                     mb-6
+                    text-gray-900
+                    dark:text-white
                 ">
                     Desempenho por matéria
                 </h2>

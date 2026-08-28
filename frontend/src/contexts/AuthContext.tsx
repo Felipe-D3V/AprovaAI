@@ -5,10 +5,10 @@ import {
 } from "react";
 
 import type { ReactNode } from "react";
-
 import type { User } from "../types/User";
 
 import api from "../api/api";
+
 
 interface AuthContextType {
 
@@ -21,18 +21,24 @@ interface AuthContextType {
 
     logout: () => void;
 
+    updateUser: (user: User) => void;
+
 }
+
 
 const AuthContext =
     createContext<AuthContextType | undefined>(undefined);
+
 
 interface Props {
     children: ReactNode;
 }
 
+
 export function AuthProvider({
     children
 }: Props) {
+
 
     const [user, setUser] = useState<User | null>(() => {
 
@@ -48,6 +54,18 @@ export function AuthProvider({
     });
 
 
+    function updateUser(user: User) {
+
+        localStorage.setItem(
+            "user",
+            JSON.stringify(user)
+        );
+
+        setUser(user);
+
+    }
+
+
     async function login(
         email: string,
         password: string
@@ -60,6 +78,7 @@ export function AuthProvider({
                 password
             }
         );
+
 
         const user =
             response.data.data.user;
@@ -101,7 +120,8 @@ export function AuthProvider({
             value={{
                 user,
                 login,
-                logout
+                logout,
+                updateUser
             }}
         >
 

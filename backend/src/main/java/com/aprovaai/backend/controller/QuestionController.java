@@ -7,6 +7,7 @@ import com.aprovaai.backend.dto.response.QuestionAttemptResponse;
 import com.aprovaai.backend.dto.response.QuestionPageResponse;
 import com.aprovaai.backend.dto.response.QuestionResponse;
 import com.aprovaai.backend.service.QuestionAttemptService;
+import com.aprovaai.backend.service.QuestionImportService;
 import com.aprovaai.backend.service.QuestionService;
 
 import jakarta.validation.Valid;
@@ -27,6 +28,7 @@ public class QuestionController {
 
     private final QuestionService questionService;
     private final QuestionAttemptService questionAttemptService;
+    private final QuestionImportService questionImportService;
 
     @PostMapping
     public ResponseEntity<QuestionResponse> create(
@@ -40,13 +42,16 @@ public class QuestionController {
                 .body(response);
     }
 
+    
+
     @GetMapping
     public ResponseEntity<QuestionPageResponse> find(
             @RequestParam(required = false) String subject,
             @RequestParam(required = false) String topic,
             @RequestParam(required = false) String difficulty,
             @RequestParam(required = false) String search,
-            Pageable pageable
+            Pageable pageable,
+            Authentication authentication
     ) {
 
         return ResponseEntity.ok(
@@ -55,7 +60,8 @@ public class QuestionController {
                         topic,
                         difficulty,
                         search,
-                        pageable
+                        pageable,
+                        authentication
                 )
         );
     }
@@ -70,7 +76,7 @@ public class QuestionController {
         );
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id: \\d+}")
     public ResponseEntity<QuestionResponse> findById(
             @PathVariable Long id
     ) {
@@ -106,4 +112,25 @@ public class QuestionController {
                 questionAttemptService.getHistory(authentication)
         );
     }
+
+    @GetMapping("/import")
+        public ResponseEntity<?> importQuestions(
+        @RequestParam int year,
+        @RequestParam String discipline,
+        @RequestParam int limit,
+        @RequestParam int offset
+) {
+
+    int imported =
+            questionImportService.importQuestions(
+                    year,
+                    discipline,
+                    limit,
+                    offset
+            );
+
+    return ResponseEntity.ok(
+            "Questões importadas: " + imported
+    );
+}
 }

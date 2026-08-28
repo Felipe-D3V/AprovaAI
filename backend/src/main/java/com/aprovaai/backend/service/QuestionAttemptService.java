@@ -75,10 +75,22 @@ public class QuestionAttemptService {
         questionAttemptRepository.save(attempt);
 
         return AnswerQuestionResponse.builder()
-                .questionId(question.getId())
-                .selectedAlternativeId(selectedAlternative.getId())
-                .correct(correct)
-                .build();
+        .questionId(question.getId())
+        .selectedAlternativeId(selectedAlternative.getId())
+        .correctAlternativeId(
+                question.getAlternatives()
+                        .stream()
+                        .filter(alternative ->
+                                Boolean.TRUE.equals(
+                                        alternative.getCorrect()
+                                )
+                        )
+                        .map(Alternative::getId)
+                        .findFirst()
+                        .orElse(null)
+        )
+        .correct(correct)
+        .build();
     }
 
     @Transactional(readOnly = true)

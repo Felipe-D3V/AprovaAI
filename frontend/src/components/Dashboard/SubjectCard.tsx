@@ -34,7 +34,7 @@ export default function SubjectCard({
                 </span>
 
                 <span className="font-semibold">
-                    {progress}%
+                    {progress.toFixed(1)}%
                 </span>
             </div>
 

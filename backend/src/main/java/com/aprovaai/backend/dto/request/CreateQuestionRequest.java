@@ -10,8 +10,7 @@ import java.util.List;
 @Data
 public class CreateQuestionRequest {
 
-    @NotBlank(message = "O enunciado é obrigatório.")
-    private String statement;
+    private String context;
 
     @NotEmpty(message = "A disciplina é obrigatória.")
     private String subject;
@@ -22,7 +21,11 @@ public class CreateQuestionRequest {
     @NotBlank(message = "A dificuldade é obrigatória.")
     private String difficulty;
 
+    private String alternativesIntroduction;
+
     private String source;
+
+    private String title;
 
     private Integer year;
 

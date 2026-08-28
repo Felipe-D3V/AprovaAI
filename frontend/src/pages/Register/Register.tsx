@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import Button from "../../components/UI/Button/Button";
@@ -5,7 +6,9 @@ import Input from "../../components/UI/Input/Input";
 import Card from "../../components/UI/Card/Card";
 import Alert from "../../components/UI/Alert/Alert";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
+import api from "../../api/api";
 
 
 export default function Register() {
@@ -16,49 +19,103 @@ export default function Register() {
     const [confirmPassword, setConfirmPassword] = useState("");
 
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const navigate = useNavigate();
 
 
+    async function handleSubmit(event: React.FormEvent) {
 
-    function handleSubmit(event: React.FormEvent){
+        event.preventDefault();
 
-        event.preventDefault(); 
         setError("");
 
+
         if (!name || !email || !password || !confirmPassword) {
+
             setError("Preencha todos os campos!");
+
             return;
         }
 
 
         if (!email.includes("@")) {
+
             setError("Digite um email válido!");
+
             return;
         }
 
 
         if (password.length < 8) {
-            setError("A senha deve ter pelo menos 8 caracteres!");
+
+            setError(
+                "A senha deve ter pelo menos 8 caracteres!"
+            );
+
             return;
         }
 
 
         if (password !== confirmPassword) {
+
             setError("As senhas não coincidem!");
+
             return;
         }
 
 
-        console.log({
-            name,
-            email,
-            password
-        });
+        try {
+
+            setLoading(true);
 
 
-        alert("Cadastro realizado com sucesso!");
+            await api.post(
+                "/auth/register",
+                {
+                    name,
+                    email,
+                    password
+                }
+            );
+
+
+            alert("Cadastro realizado com sucesso!");
+
+
+            navigate("/login");
+
+
+        } catch (error: any) {
+
+            console.error(
+                "Erro ao cadastrar usuário:",
+                error
+            );
+
+
+            if (error.response?.data?.message) {
+
+                setError(
+                    error.response.data.message
+                );
+
+            } else {
+
+                setError(
+                    "Não foi possível realizar o cadastro."
+                );
+
+            }
+
+
+        } finally {
+
+            setLoading(false);
+
+        }
 
     }
-
 
 
     return (
@@ -97,26 +154,31 @@ export default function Register() {
 
 
                     {error && (
+
                         <div className="mb-4">
+
                             <Alert type="error">
                                 {error}
                             </Alert>
+
                         </div>
+
                     )}
 
 
-
-                        <form 
+                    <form
                         className="space-y-4"
-                         onSubmit={handleSubmit}
-                        >
+                        onSubmit={handleSubmit}
+                    >
 
 
                         <Input
                             label="Nome"
                             placeholder="Digite seu nome"
                             value={name}
-                            onChange={(e)=>setName(e.target.value)}
+                            onChange={(e) =>
+                                setName(e.target.value)
+                            }
                         />
 
 
@@ -125,7 +187,9 @@ export default function Register() {
                             type="email"
                             placeholder="Digite seu email"
                             value={email}
-                            onChange={(e)=>setEmail(e.target.value)}
+                            onChange={(e) =>
+                                setEmail(e.target.value)
+                            }
                         />
 
 
@@ -134,7 +198,9 @@ export default function Register() {
                             type="password"
                             placeholder="Crie uma senha"
                             value={password}
-                            onChange={(e)=>setPassword(e.target.value)}
+                            onChange={(e) =>
+                                setPassword(e.target.value)
+                            }
                         />
 
 
@@ -143,19 +209,24 @@ export default function Register() {
                             type="password"
                             placeholder="Confirme sua senha"
                             value={confirmPassword}
-                            onChange={(e)=>setConfirmPassword(e.target.value)}
+                            onChange={(e) =>
+                                setConfirmPassword(e.target.value)
+                            }
                         />
 
 
-
-                        <Button 
-                        type="submit"
+                        <Button
+                            type="submit"
+                            disabled={loading}
                         >
-                        Criar Conta
+                            {loading
+                                ? "Criando conta..."
+                                : "Criar Conta"
+                            }
                         </Button>
 
-                    </form>
 
+                    </form>
 
 
                     <p className="
@@ -165,11 +236,15 @@ export default function Register() {
                     ">
 
                         Já possui uma conta?
+
                         {" "}
 
                         <Link
                             to="/login"
-                            className="text-blue-600 font-semibold"
+                            className="
+                                text-blue-600
+                                font-semibold
+                            "
                         >
                             Entrar
                         </Link>
@@ -186,4 +261,5 @@ export default function Register() {
         </div>
 
     );
+
 }

@@ -16,8 +16,10 @@ public class Alternative {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String text;
+
+    private String file;
 
     @Column(nullable = false)
     private Boolean correct;

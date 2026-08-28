@@ -39,6 +39,8 @@ export default function QuickActions(){
                 text-2xl
                 font-bold
                 mb-6
+                text-gray-900
+                dark:text-white
             ">
                 Acessos rápidos
             </h2>

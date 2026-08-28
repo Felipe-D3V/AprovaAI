@@ -44,7 +44,6 @@ public class StudyPlanSeeder implements CommandLineRunner {
                 StudyPlanTopic.builder()
                         .studyPlanSubject(matematica)
                         .topic("ARITMETICA")
-                        .completed(true)
                         .build()
         );
 
@@ -52,7 +51,6 @@ public class StudyPlanSeeder implements CommandLineRunner {
                 StudyPlanTopic.builder()
                         .studyPlanSubject(matematica)
                         .topic("ALGEBRA")
-                        .completed(false)
                         .build()
         );
 
@@ -60,7 +58,6 @@ public class StudyPlanSeeder implements CommandLineRunner {
                 StudyPlanTopic.builder()
                         .studyPlanSubject(matematica)
                         .topic("GEOMETRIA")
-                        .completed(false)
                         .build()
         );
 
@@ -73,7 +70,6 @@ public class StudyPlanSeeder implements CommandLineRunner {
                 StudyPlanTopic.builder()
                         .studyPlanSubject(portugues)
                         .topic("INTERPRETACAO")
-                        .completed(true)
                         .build()
         );
 
@@ -81,7 +77,6 @@ public class StudyPlanSeeder implements CommandLineRunner {
                 StudyPlanTopic.builder()
                         .studyPlanSubject(portugues)
                         .topic("GRAMATICA")
-                        .completed(false)
                         .build()
         );
 

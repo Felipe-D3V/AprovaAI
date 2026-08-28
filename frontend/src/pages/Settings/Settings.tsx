@@ -16,7 +16,7 @@ export default function Settings() {
 
                 <BackButton />
 
-                <h1 className="text-4xl font-bold mb-3">
+                <h1 className="text-4xl font-bold mb-3 dark:text-white">
                     Configurações ⚙️
                 </h1>
 

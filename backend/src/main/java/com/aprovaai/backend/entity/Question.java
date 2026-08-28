@@ -19,8 +19,14 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String statement;
+    @Column(nullable = false)
+    private String title;
+
+    @Column(columnDefinition = "TEXT")
+    private String context;
+
+    @Column(columnDefinition = "TEXT")
+    private String alternativesIntroduction;
 
     @Column(nullable = false)
     private String subject;
@@ -35,10 +41,20 @@ public class Question {
 
     private Integer year;
 
-    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ElementCollection(fetch = FetchType.EAGER)
+        @CollectionTable(
+        name = "question_files",
+        joinColumns = @JoinColumn(name = "question_id")
+        )
+        @Column(name = "file_url", columnDefinition = "TEXT")
+        @Builder.Default
+        private List<String> files = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "question",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     @Builder.Default
     private List<Alternative> alternatives = new ArrayList<>();
-
-
-
 }

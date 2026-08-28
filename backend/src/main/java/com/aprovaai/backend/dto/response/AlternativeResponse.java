@@ -11,4 +11,6 @@ public class AlternativeResponse {
 
     private String text;
 
+    private String file;
+
 }

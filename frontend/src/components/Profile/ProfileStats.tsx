@@ -1,6 +1,19 @@
 import StatCard from "../Statistics/StatCard";
 
-export default function ProfileStats() {
+import type { Statistic } from "../../types/Statistic";
+
+
+
+interface ProfileStatsProps {
+
+    progress: Statistic;
+
+}
+
+
+export default function ProfileStats({
+    progress
+}: ProfileStatsProps) {
 
     return (
 
@@ -15,20 +28,22 @@ export default function ProfileStats() {
 
             <StatCard
                 title="Dias Consecutivos"
-                value="12 🔥"
-                description="Continue assim!"
+                value="—"
+                description="Em breve"
             />
+
 
             <StatCard
                 title="Questões Resolvidas"
-                value="342"
+                value={progress.totalAnswered.toString()}
                 description="Desde o início"
             />
 
+
             <StatCard
                 title="Progresso Geral"
-                value="62%"
-                description="Preparação ENEM"
+                value={`${progress.accuracy.toFixed(1)}%`}
+                description="Taxa de acerto"
             />
 
         </div>

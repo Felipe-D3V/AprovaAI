@@ -11,7 +11,8 @@ import {
     BarChart3,
     User,
     Settings,
-    LogOut
+    LogOut,
+    History
 } from "lucide-react";
 
 const links = [
@@ -31,6 +32,12 @@ const links = [
         path: "/questions"
     },
     {
+        icon: History,
+        label: "Histórico",
+        path: "/history"
+
+    },
+    {
         icon: BarChart3,
         label: "Estatísticas",
         path: "/statistics"
@@ -45,6 +52,7 @@ const links = [
         label: "Configurações",
         path: "/settings"
     }
+    
 ];
 
 export default function Sidebar() {

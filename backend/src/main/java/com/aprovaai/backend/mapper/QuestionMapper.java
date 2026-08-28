@@ -22,12 +22,17 @@ public class QuestionMapper {
 
         return QuestionResponse.builder()
                 .id(question.getId())
-                .statement(question.getStatement())
+                .title(question.getTitle())
+                .context(question.getContext())
+                .alternativesIntroduction(
+                        question.getAlternativesIntroduction()
+                )
                 .subject(question.getSubject())
                 .topic(question.getTopic())
                 .difficulty(question.getDifficulty())
                 .source(question.getSource())
                 .year(question.getYear())
+                .files(question.getFiles())
                 .alternatives(alternatives)
                 .build();
     }
@@ -39,6 +44,7 @@ public class QuestionMapper {
         return AlternativeResponse.builder()
                 .id(alternative.getId())
                 .text(alternative.getText())
+                .file(alternative.getFile())
                 .build();
     }
 }

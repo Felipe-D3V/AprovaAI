@@ -28,19 +28,33 @@ public class JwtService {
                 secret.getBytes(StandardCharsets.UTF_8)
         );
 
-    }
+}
 
-    public String generateToken(String email) {
-
+    public String generateToken(
+        String email,
+        Integer tokenVersion
+        ) {
         return Jwts.builder()
-                .subject(email)
-                .issuedAt(new Date())
-                .expiration(
-                        new Date(System.currentTimeMillis() + expiration)
+        .subject(email)
+        .claim("tokenVersion", tokenVersion)
+        .issuedAt(new Date())
+        .expiration(
+                new Date(
+                    System.currentTimeMillis() + expiration
                 )
-                .signWith(getSigningKey())
-                .compact();
-    }
+        )
+        .signWith(getSigningKey())
+        .compact();
+        }
+
+        public Integer extractTokenVersion(String token) {
+
+        return extractClaim(
+            token,
+            claims -> claims.get("tokenVersion", Integer.class)
+        );
+
+        }
 
     public String extractUsername(String token) {
 

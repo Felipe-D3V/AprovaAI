@@ -1,7 +1,9 @@
 package com.aprovaai.backend.service;
 
+import com.aprovaai.backend.dto.request.DeleteAccountRequest;
 import com.aprovaai.backend.dto.request.RegisterRequest;
 import com.aprovaai.backend.dto.response.ProgressResponse;
+import com.aprovaai.backend.dto.response.UserExportResponse;
 import com.aprovaai.backend.dto.response.UserResponse;
 import com.aprovaai.backend.entity.QuestionAttempt;
 import com.aprovaai.backend.entity.User;
@@ -14,10 +16,12 @@ import com.aprovaai.backend.repository.QuestionAttemptRepository;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.core.Authentication;
 import com.aprovaai.backend.mapper.UserMapper;
+import com.aprovaai.backend.repository.StudyPlanRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +29,8 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final QuestionAttemptRepository questionAttemptRepository;
+    private final StudyPlanRepository studyPlanRepository;
+    private final PasswordEncoder passwordEncoder;
 
     
     public UserResponse register(RegisterRequest request) {
@@ -109,6 +115,55 @@ public class UserService {
             .accuracy(accuracy)
             .subjectsStudied(subjectsStudied)
             .build();
+}
+        @Transactional(readOnly = true)
+        public UserExportResponse exportMyData(User user) {
+
+         UserResponse userResponse =
+            UserMapper.toResponse(user);
+
+        ProgressResponse progress =
+            getProgress(user);
+
+        return UserExportResponse.builder()
+            .user(userResponse)
+            .progress(progress)
+            .build();
+}
+
+        @Transactional
+public void deleteMyAccount(
+        User user,
+        DeleteAccountRequest request
+) {
+
+    if (!user.getEmail().equals(request.getEmail())) {
+
+        throw new RuntimeException(
+                "Os dados de confirmação são inválidos."
+        );
+
+    }
+
+    if (!passwordEncoder.matches(
+            request.getPassword(),
+            user.getPassword()
+    )) {
+
+        throw new RuntimeException(
+                "Os dados de confirmação são inválidos."
+        );
+
+    }
+
+    questionAttemptRepository.deleteAllByUser(user);
+
+    studyPlanRepository.findByUser(user)
+            .ifPresent(studyPlan ->
+                    studyPlanRepository.delete(studyPlan)
+            );
+
+    userRepository.delete(user);
 }
 
 } 

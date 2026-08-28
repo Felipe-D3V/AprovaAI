@@ -3,6 +3,7 @@ type ButtonProps = {
   variant?: "primary" | "secondary";
   type?: "button" | "submit" | "reset";
   onClick?: () => void;
+  disabled?: boolean;
 };
 
 export default function Button({
@@ -10,6 +11,7 @@ export default function Button({
   variant = "primary",
   type = "button",
   onClick,
+  disabled = false,
 }: ButtonProps) {
   const base =
     "px-6 py-3 rounded-xl font-semibold transition duration-200";
@@ -25,7 +27,13 @@ export default function Button({
     <button
       type={type}
       onClick={onClick}
-      className={`${base} ${styles[variant]}`}
+      disabled={disabled}
+      className={`
+        ${base}
+        ${styles[variant]}
+        disabled:opacity-50
+        disabled:cursor-not-allowed
+      `}
     >
       {children}
     </button>

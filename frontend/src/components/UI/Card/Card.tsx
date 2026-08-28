@@ -14,6 +14,9 @@ export default function Card({
         <div
             className={`
                 bg-white
+                dark:bg-gray-800
+                text-gray-900
+                dark:text-gray-100
                 rounded-xl
                 shadow-md
                 p-6
@@ -22,7 +25,11 @@ export default function Card({
         >
 
             {title && (
-                <h2 className="text-xl font-bold mb-4">
+                <h2 className="
+                    text-xl
+                    font-bold
+                    mb-4
+                ">
                     {title}
                 </h2>
             )}

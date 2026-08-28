@@ -30,10 +30,12 @@ export default function StudyTopic({
                 items-center
                 gap-3
                 text-gray-700
+                dark:text-gray-200
                 text-left
                 p-2
                 rounded-lg
                 hover:bg-gray-100
+                dark:hover:bg-gray-700
                 transition
                 disabled:cursor-default
             "

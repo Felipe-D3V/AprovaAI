@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 
+export default function LogoutButton() {
 
-export default function LogoutButton(){
+    const { logout } = useAuth();
 
     return (
-
-        <Link
-            to="/"
+        <button
+            onClick={logout}
             className="
                 flex
                 items-center
@@ -18,12 +18,10 @@ export default function LogoutButton(){
             "
         >
 
-            <LogOut size={20}/>
+            <LogOut size={20} />
 
             Sair
 
-        </Link>
-
+        </button>
     );
-
 }

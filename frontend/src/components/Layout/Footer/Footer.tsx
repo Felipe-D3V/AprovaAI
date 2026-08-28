@@ -5,6 +5,8 @@ import {
   User,
 } from "lucide-react";
 
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="bg-slate-900 text-white mt-20">
@@ -33,9 +35,16 @@ export default function Footer() {
             </h3>
 
             <ul className="space-y-3 text-slate-300">
-              <li className="hover:text-white cursor-pointer">Home</li>
-              <li className="hover:text-white cursor-pointer">Entrar</li>
-              <li className="hover:text-white cursor-pointer">Criar Conta</li>
+            
+              <li><Link
+              to="/login"
+              className="hover:text-white cursor-pointer">Entrar</Link></li>
+
+
+              <li><Link
+              to="/register" 
+              className="hover:text-white cursor-pointer">Criar Conta</Link></li>
+
             </ul>
           </div>
 
@@ -49,17 +58,29 @@ export default function Footer() {
 
               <div className="flex items-center gap-3">
                <Globe size={20} />
-                <span>GitHub</span>
+              <a
+              href="https://github.com/Felipe-D3V"
+              target="_blank"
+              rel="noopener norererrer"
+              className="hover:underline hover:text-blue-600 transition-colors"
+              >GitHub</a>
               </div>
 
-              <div className="flex items-center gap-3">
-                <User size={20} />
-                <span>LinkedIn</span>
+              <div className="flex items-center gap-3"> 
+              <User size={20} /> 
+              <a 
+              href="https://www.linkedin.com/in/felipe-g-614a11233/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:underline hover:text-blue-600 transition-colors"
+              >
+              LinkedIn
+              </a> 
               </div>
 
               <div className="flex items-center gap-3">
                 <Mail size={20} />
-                <span>contato@aprovaai.com</span>
+                <span>felipe.dev.jogos@gmail.com</span>
               </div>
 
             </div>

@@ -19,6 +19,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 @Builder
 public class User implements UserDetails {
 
+    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -47,6 +49,10 @@ public class User implements UserDetails {
 
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer tokenVersion = 0;
+
     @PrePersist
     public void prePersist() {
 
@@ -64,6 +70,10 @@ public class User implements UserDetails {
         if (level == null) {
             level = "BEGINNER";
         }
+
+        if (tokenVersion == null) {
+        tokenVersion = 0;
+}
     }
 
     @PreUpdate

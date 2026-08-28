@@ -13,6 +13,8 @@ export default function WelcomeCard({
             <h1 className="
                 text-4xl
                 font-bold
+                text-gray-900 
+                dark:text-white
             ">
                 Olá, {name}! 👋
             </h1>
@@ -20,6 +22,7 @@ export default function WelcomeCard({
 
             <p className="
                 text-gray-500
+                dark:text-white
                 mt-2
             ">
                 Continue sua preparação para o ENEM.

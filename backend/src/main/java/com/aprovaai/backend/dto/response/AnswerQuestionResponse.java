@@ -11,6 +11,7 @@ public class AnswerQuestionResponse {
 
     private Long selectedAlternativeId;
 
+    private Long correctAlternativeId;
+
     private Boolean correct;
-    
 }

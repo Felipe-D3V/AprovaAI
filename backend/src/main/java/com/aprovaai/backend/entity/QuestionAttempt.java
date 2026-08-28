@@ -36,6 +36,7 @@ public class QuestionAttempt {
     @Column(nullable = false)
     private Boolean correct;
 
+
     @PrePersist
     public void prePersist() {
         if (answeredAt == null) {
