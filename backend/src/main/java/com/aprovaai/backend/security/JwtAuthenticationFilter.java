@@ -5,7 +5,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,11 +17,21 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 @Component
-@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+
+    public JwtAuthenticationFilter(
+        JwtService jwtService,
+        CustomUserDetailsService userDetailsService
+) {
+    this.jwtService = jwtService;
+    this.userDetailsService = userDetailsService;
+}
 
     @Override
     protected void doFilterInternal(
@@ -29,25 +40,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        final String authHeader =
-                request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
-        if (authHeader == null ||
-                !authHeader.startsWith("Bearer ")) {
+        logger.info(
+    "JWT filter: método={}, rota={}, Authorization presente={}",
+    request.getMethod(),
+    request.getRequestURI(),
+    authHeader != null && authHeader.startsWith("Bearer ")
+);
 
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        final String jwt = authHeader.substring(7);
+        String jwt = authHeader.substring(7);
 
         try {
-
             String email = jwtService.extractUsername(jwt);
 
             if (email != null &&
-                    SecurityContextHolder.getContext()
-                            .getAuthentication() == null) {
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
@@ -57,14 +70,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Integer tokenVersion =
                         jwtService.extractTokenVersion(jwt);
 
-                if (tokenVersion != null &&
-                        jwtService.isTokenValid(
-                                jwt,
-                                userDetails.getUsername()
-                        ) &&
-                        tokenVersion.equals(
-                                user.getTokenVersion()
-                        )) {
+                boolean validToken = jwtService.isTokenValid(
+                        jwt,
+                        userDetails.getUsername()
+                );
+
+                Integer userTokenVersion = user.getTokenVersion();
+
+                logger.info(
+    "JWT diagnóstico: email={}, tokenVersion={}, userTokenVersion={}, validToken={}",
+    email,
+    tokenVersion,
+    userTokenVersion,
+    validToken
+);
+
+                if (tokenVersion != null
+                        && validToken
+                        && tokenVersion.equals(userTokenVersion)) {
 
                     var authentication =
                             new UsernamePasswordAuthenticationToken(
@@ -78,15 +101,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     .buildDetails(request)
                     );
 
-                    SecurityContextHolder
-                            .getContext()
+                    SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
+
+                            logger.info(
+    "JWT autenticado com sucesso para {}",
+    userDetails.getUsername()
+);
+
+                } else {
+                    logger.warn(
+                            "JWT rejeitado: tokenVersion={}, userTokenVersion={}, validToken={}",
+                            tokenVersion,
+                            userTokenVersion,
+                            validToken
+                    );
                 }
             }
 
         } catch (Exception e) {
-            // JWT inválido, expirado ou incompatível.
-            // Não autentica o usuário.
+            logger.warn(
+                    "Falha na autenticação JWT para {}: {}",
+                    request.getRequestURI(),
+                    e.getMessage()
+            );
         }
 
         filterChain.doFilter(request, response);

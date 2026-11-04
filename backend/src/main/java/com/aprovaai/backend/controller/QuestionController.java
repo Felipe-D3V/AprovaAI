@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
+import com.aprovaai.backend.service.QuestionReclassificationService;
 import java.util.List;
 
 @RestController
@@ -29,6 +30,7 @@ public class QuestionController {
     private final QuestionService questionService;
     private final QuestionAttemptService questionAttemptService;
     private final QuestionImportService questionImportService;
+    private final QuestionReclassificationService questionReclassificationService;
 
     @PostMapping
     public ResponseEntity<QuestionResponse> create(
@@ -41,6 +43,11 @@ public class QuestionController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    @GetMapping("/teste")
+public ResponseEntity<String> teste() {
+    return ResponseEntity.ok("QuestionController funcionando!");
+}
 
     
 
@@ -76,7 +83,7 @@ public class QuestionController {
         );
     }
 
-    @GetMapping("/{id: \\d+}")
+    @GetMapping("/{id}")
     public ResponseEntity<QuestionResponse> findById(
             @PathVariable Long id
     ) {
@@ -92,6 +99,7 @@ public class QuestionController {
             @Valid @RequestBody AnswerQuestionRequest request,
             Authentication authentication
     ) {
+        System.out.println("DEBUG: ENTROU NO QUESTION CONTROLLER");
 
         AnswerQuestionResponse response =
                 questionAttemptService.answer(
@@ -112,6 +120,24 @@ public class QuestionController {
                 questionAttemptService.getHistory(authentication)
         );
     }
+
+    @PostMapping("/reclassify")
+public ResponseEntity<?> reclassifyQuestions(
+        @RequestParam(defaultValue = "5") int limit
+) {
+    return ResponseEntity.ok(
+            questionReclassificationService.reclassify(limit)
+    );
+}
+
+@PostMapping("/{id}/reclassify")
+public ResponseEntity<?> reclassifyQuestion(
+        @PathVariable Long id
+) {
+    return ResponseEntity.ok(
+            questionReclassificationService.reclassifyById(id)
+    );
+}
 
     @GetMapping("/import")
         public ResponseEntity<?> importQuestions(

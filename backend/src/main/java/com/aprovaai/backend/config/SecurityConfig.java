@@ -2,8 +2,6 @@ package com.aprovaai.backend.config;
 
 import com.aprovaai.backend.security.JwtAuthenticationFilter;
 
-import lombok.RequiredArgsConstructor;
-
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -20,10 +18,14 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
-@RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    // Construtor manual: substitui o @RequiredArgsConstructor
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -44,20 +46,20 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     "/auth/login",
-                    "/auth/register"
+                    "/auth/register",
+                    "/actuator/health",
+                    "/error"
                 ).permitAll()
 
                 .anyRequest().authenticated()
             )
 
             .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            )
+    jwtAuthenticationFilter,
+    UsernamePasswordAuthenticationFilter.class
+);
 
-            .httpBasic(Customizer.withDefaults());
-
-        return http.build();
+return http.build();
     }
 
     @Bean
