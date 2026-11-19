@@ -6,14 +6,12 @@ import com.aprovaai.backend.entity.Alternative;
 import com.aprovaai.backend.entity.Question;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import java.text.Normalizer;
 
 import java.util.Locale;
 import java.util.Map;
@@ -41,144 +39,64 @@ public class QuestionClassificationService {
 
     
 
+
+
 public QuestionClassificationResult classify(Question question) {
     try {
-        String previousTopic = null;
-        String rejectionReason = null;
+        String prompt = buildPrompt(question);
 
-        for (int attempt = 0; attempt < 2; attempt++) {
-            String prompt = attempt == 0
-                    ? buildPrompt(question)
-                    : buildRetryPrompt(
-                            question,
-                            previousTopic,
-                            rejectionReason
-                    );
+        JsonNode result = generateClassification(question, prompt);
 
-            JsonNode result = generateClassification(question, prompt);
+        if (result == null) {
+            return QuestionClassificationResult.unclassified();
+        }
 
-            if (result == null) {
-                return QuestionClassificationResult.unclassified();   
-            }
-            log.info(
-    "Tentativa {} da questão {}: prompt de {} caracteres",
-            attempt + 1,
-            question.getId(),
-            prompt.length()
-            );
+        String topic = result.path("topic").asText("").trim();
 
-            String topic = result.path("topic").asText("").trim();
-            String difficulty = normalizeDifficulty(
-                    result.path("difficulty").asText("")
-            );
+        String difficulty = normalizeDifficulty(
+                result.path("difficulty").asText("")
+        );
 
-            topic = correctKnownMisclassification(question, topic);
+        log.info(
+                "Classificação da questão {}: tópico={}, dificuldade={}",
+                question.getId(),
+                topic,
+                difficulty
+        );
 
-            boolean isLanguage = "linguagens".equals(
-                    normalizeText(question.getSubject())
-            );
-
-            boolean genericTopic = isLanguage
-                    && isGenericLanguageTopic(topic);
-
-            if (topic.isBlank()
-                    || topic.length() > 100
-                    || topic.equalsIgnoreCase("Não classificado")
-                    || topic.equalsIgnoreCase("Revisão necessária")
-                    || difficulty.equals("Não classificada")
-                    || genericTopic) {
-
-                rejectionReason = genericTopic
-                        ? "O tópico é genérico e precisa identificar "
-                          + "o conceito específico da questão."
-                        : "A classificação contém campos inválidos "
-                          + "ou insuficientes.";
-
-                previousTopic = topic;
-
-                log.warn(
-                        "Classificação inválida na questão {}: tópico={}, dificuldade={}",
-                        question.getId(),
-                        topic,
-                        difficulty
+        boolean valid =
+                !topic.isBlank()
+                && topic.length() <= 100
+                && !topic.equalsIgnoreCase("Não classificado")
+                && !topic.equalsIgnoreCase("Revisão necessária")
+                && (
+                    difficulty.equals("Fácil")
+                    || difficulty.equals("Média")
+                    || difficulty.equals("Difícil")
                 );
 
-                if (attempt == 0) {
-                    continue;
-                }
-
-                return QuestionClassificationResult.unclassified();
-            }
-
-            if (!isTopicCompatible(question.getSubject(), topic)) {
-                previousTopic = topic;
-                rejectionReason =
-                        "O tópico não é compatível com a disciplina "
-                        + question.getSubject() + ".";
-
-                log.warn(
-                        "Classificação incompatível na questão {}: disciplina={}, tópico={}",
-                        question.getId(),
-                        question.getSubject(),
-                        topic
-                );
-
-                if (attempt == 0) {
-                    continue;
-                }
-
-                return QuestionClassificationResult.unclassified();
-            }
-
-            String semanticError =
-                    validateSemanticClassification(
-                            question,
-                            topic,
-                            difficulty
-                    );
-                
-
-            if (semanticError == null) {
-                return new QuestionClassificationResult(
-                        topic,
-                        difficulty
-                );
-            }
-
-            previousTopic = topic;
-            rejectionReason = semanticError;
-
+        if (!valid) {
             log.warn(
-                    "Tópico rejeitado na questão {}: {}. Motivo: {}",
-                    question.getId(),
-                    topic,
-                    rejectionReason
+                    "Classificação inválida para a questão {}",
+                    question.getId()
             );
-
-            if (attempt == 0) {
-                log.info(
-                        "Tentando novamente a questão {} com base "
-                                + "no motivo da rejeição",
-                        question.getId()
-                );
-                continue;
-            }
 
             return QuestionClassificationResult.unclassified();
         }
 
+        return new QuestionClassificationResult(topic, difficulty);
+
     } catch (Exception exception) {
-        log.warn(
-                "Falha ao classificar questão ID {}: {}",
+        log.error(
+                "Erro ao classificar questão {}: {}",
                 question.getId(),
-                exception.getMessage()
+                exception.getMessage(),
+                exception
         );
+
+        return QuestionClassificationResult.unclassified();
     }
-
-    return QuestionClassificationResult.unclassified();
 }
-
-
 
 private JsonNode generateClassification(
         Question question,
@@ -218,305 +136,6 @@ private JsonNode generateClassification(
 
     return objectMapper.readTree(generatedText);
 }
-
-
-
-
-
-private String buildRetryPrompt(
-        Question question,
-        String previousTopic,
-        String rejectionReason
-) {
-    return """
-            Você é um especialista em classificação pedagógica
-            de questões do ENEM.
-
-            Sua tarefa é identificar o conteúdo específico
-            que o estudante precisa aprender para resolver
-            a questão.
-
-            DISCIPLINA:
-            %s
-
-            ENUNCIADO:
-            %s
-
-            CONTEXTO:
-            %s
-
-            INTRODUÇÃO DAS ALTERNATIVAS:
-            %s
-
-            ALTERNATIVAS:
-            %s
-
-            TÓPICO ANTERIOR REJEITADO:
-            %s
-
-            MOTIVO DA REJEIÇÃO:
-            %s
-
-            INSTRUÇÕES:
-            1. Determine o raciocínio necessário para identificar
-               a alternativa correta.
-            2. Escolha o conceito curricular que explica diretamente
-               esse raciocínio.
-            3. Não use categorias vagas como "Contraste",
-               "Efeito de sentido" ou "Interpretação textual"
-               quando for possível nomear o conceito específico.
-            4. Não escolha metáfora, ironia ou outro recurso
-               literário sem evidências no texto.
-            5. Não repita o tópico anterior se ele foi rejeitado
-               por ser genérico ou incompatível.
-            6. O tópico deve ser conciso, específico e útil
-               para organizar uma trilha de estudos.
-            7. Se não houver evidências suficientes, use
-               "Revisão necessária".
-            8. Para questões de Linguagens, use a alternativa correta
-                como pista para identificar o conteúdo cobrado.
-
-            9. Quando a alternativa correta expressar um contraste,
-                identifique os elementos concretos que estão sendo
-                contrastados e o recurso expressivo que produz esse
-                contraste.
-
-            10. Não copie uma alternativa como tópico. Transforme
-                a ideia da resposta em um conceito curricular
-                reutilizável para organizar os estudos.
-
-            11. Não confunda o tema do texto com o conteúdo
-                necessário para responder à questão.
-
-            12. Antes de retornar a classificação, verifique se
-                o tópico explica por que a alternativa correta
-                está certa e se seria útil para estudar outras
-                questões que cobrem o mesmo conceito.
-
-            DIFICULDADE:
-            Fácil: raciocínio direto e poucas etapas.
-            Média: interpretação cuidadosa ou relação entre ideias.
-            Difícil: raciocínio complexo ou várias etapas relevantes.
-
-            Retorne somente JSON válido, sem Markdown:
-            {"topic":"nome do conteúdo","difficulty":"Fácil"}
-
-            A dificuldade deve ser exatamente "Fácil", "Média"
-            ou "Difícil".
-
-            Não escreva nenhuma explicação fora do JSON.
-            """.formatted(
-            orEmpty(question.getSubject()),
-            orEmpty(question.getTitle()),
-            orEmpty(question.getContext()),
-            orEmpty(question.getAlternativesIntroduction()),
-            buildAlternativesText(question),
-            orEmpty(previousTopic),
-            orEmpty(rejectionReason)
-    );
-}
-
-
-private String validateSemanticClassification(
-        Question question,
-        String topic,
-        String difficulty
-) throws Exception {
-
-    String prompt = """
-            Você é um revisor rigoroso de classificação pedagógica
-            de questões do ENEM.
-
-            Sua tarefa NÃO é verificar apenas se o tópico tem
-            alguma relação com o texto. Sua tarefa é verificar se
-            ele representa adequadamente o conceito ou a habilidade
-            central necessária para responder à questão.
-
-            DISCIPLINA:
-            %s
-
-            ENUNCIADO:
-            %s
-
-            CONTEXTO:
-            %s
-
-            INTRODUÇÃO DAS ALTERNATIVAS:
-            %s
-
-            ALTERNATIVA CORRETA:
-            %s
-
-            ALTERNATIVAS:
-            %s
-
-            TÓPICO PROPOSTO:
-            %s
-
-            DIFICULDADE PROPOSTA:
-            %s
-
-            PROCEDIMENTO OBRIGATÓRIO:
-
-            1. Identifique o raciocínio necessário para resolver
-               a questão antes de julgar o tópico.
-
-            2. Identifique o conceito curricular que melhor descreve
-               esse raciocínio.
-
-            3. Compare o conceito identificado com o tópico proposto.
-
-            3.1. Use a alternativa correta como evidência central
-                para identificar o conceito cobrado pela questão.
-
-            3.2. Verifique se o tópico explica por que a alternativa
-                correta responde ao enunciado, e não apenas se está
-                relacionado ao assunto mencionado no texto.
-
-            3.3. Se o tópico descrever apenas um elemento superficial
-                do texto e não explicar a ideia expressa pela alternativa
-                correta, use valid=false.
-
-            4. Rejeite o tópico quando ele apenas descrever o tema
-               superficial do texto, seu contexto social ou sua
-               finalidade geral, sem representar o foco da questão.
-
-            5. Rejeite tópicos genéricos quando houver evidências
-               suficientes para identificar um conceito mais preciso.
-
-            6. Não rejeite um tópico apenas porque outra expressão
-               seria preferível. Sinônimos e conceitos equivalentes
-               podem ser aceitos.
-
-            7. Não invente informações que não estejam no enunciado
-               ou nas alternativas.
-
-            CRITÉRIO ESPECIAL PARA LINGUAGENS:
-
-            Em questões sobre manifestações culturais e artísticas,
-            diferencie:
-            - O assunto mencionado no texto.
-            - A finalidade comunicativa do texto.
-            - O conceito ou a relação cultural que a questão exige
-              reconhecer.
-            - Compare as alternativas e identifique o contraste,
-              recurso ou relação que diferencia a alternativa correta.
-            - Se a questão destacar um contraste entre elementos,
-              nomeie os dois elementos concretos desse contraste.
-            - Não use expressões genéricas como "Efeito de sentido"
-              ou "Interpretação textual" como classificação final.
-            - O tópico deve descrever o conceito que explica a
-              alternativa correta, e não apenas a habilidade de leitura.
-
-            Exemplo de referência:
-            Se a questão exige reconhecer a combinação entre o rap
-            contemporâneo e elementos da cultura indígena, um tópico
-            sobre hibridização cultural e manifestações artísticas
-            representa esse foco melhor do que um tópico genérico
-            sobre movimento social e finalidade comunicativa.
-
-            Esse exemplo é apenas uma referência de raciocínio.
-            Analise a questão real e não force essa classificação
-            em questões diferentes.
-
-            DECISÃO:
-
-            Use valid=false se houver incompatibilidade conceitual
-            identificável, se o tópico não representar o foco central
-            ou se for excessivamente genérico diante das evidências.
-
-            Use valid=true quando o tópico representar adequadamente
-            o foco central, mesmo que exista outra nomenclatura válida.
-
-            Não aprove um tópico apenas porque é plausível ou temático.
-            Não rejeite um tópico apenas por falta de certeza absoluta.
-
-            Avalie somente o tópico. Não rejeite pela dificuldade.
-
-            Retorne exclusivamente JSON válido:
-            {"valid": true, "reason": "Justificativa breve"}
-
-            A propriedade valid deve ser um booleano JSON real.
-            A propriedade reason deve conter uma justificativa breve.
-            """.formatted(
-        orEmpty(question.getSubject()),
-        orEmpty(question.getTitle()),
-        orEmpty(question.getContext()),
-        orEmpty(question.getAlternativesIntroduction()),
-        buildCorrectAlternativeText(question),
-        buildAlternativesText(question),
-        topic,
-        difficulty
-);
-
-    log.info(
-        "DEBUG validação questão {}: alternativaCorreta=[{}], alternativas=[{}], tópico=[{}], dificuldade=[{}]",
-        question.getId(),
-        buildCorrectAlternativeText(question),
-        buildAlternativesText(question),
-        topic,
-        difficulty
-);
-
-log.debug("Prompt completo de validação da questão {}:\n{}",
-        question.getId(), prompt);
-
-    JsonNode result = generateClassification(question, prompt);
-
-    if (result == null
-            || !result.has("valid")
-            || !result.get("valid").isBoolean()) {
-
-        log.warn(
-                "Validação semântica inconclusiva para questão {}",
-                question.getId()
-        );
-
-        return "O validador não conseguiu produzir uma resposta "
-                + "estruturada. Reavalie o tópico.";
-    }
-
-    boolean valid = result.get("valid").asBoolean();
-    String reason = result.path("reason").asText("").trim();
-
-    log.info(
-            "Validação semântica da questão {}: válida={}, motivo={}",
-            question.getId(),
-            valid,
-            reason
-    );
-
-    if (valid) {
-        return null;
-    }
-
-    if (reason.isBlank()) {
-        return "O validador rejeitou o tópico sem fornecer "
-                + "uma justificativa.";
-    }
-
-    return reason;
-}
-
-
-
-private String buildAlternativesText(Question question) {
-    StringBuilder alternatives = new StringBuilder();
-
-    if (question.getAlternatives() != null) {
-        for (Alternative alternative : question.getAlternatives()) {
-            alternatives.append("- ")
-                    .append(orEmpty(alternative.getText()))
-                    .append("\n");
-        }
-    }
-
-    return alternatives.toString();
-}
-
-
-
-    
 
 private String buildPrompt(Question question) {
     StringBuilder prompt = new StringBuilder("""
@@ -756,8 +375,20 @@ private String buildPrompt(Question question) {
 
             12. Em questões interdisciplinares, escolha o conteúdo
                 mais diretamente necessário para chegar à resposta.
-                Considere a disciplina informada, mas não deixe
-                que ela determine sozinha a classificação.
+
+                12.1. A disciplina cadastrada é apenas uma referência
+                e pode estar incorreta ou ser ampla demais.
+
+                Não restrinja o tópico à disciplina informada.
+                Não use listas fechadas de conteúdos permitidos.
+
+                Identifique livremente o conceito curricular que
+                melhor explica a resolução da questão, mesmo que
+                pertença a outra área do conhecimento.
+
+                Questões interdisciplinares podem receber tópicos
+                de qualquer área, desde que o conceito seja
+                realmente necessário para responder à questão.
 
             13. Se o texto tiver erros de OCR ou formatação,
                 tente usar as informações coerentes restantes.
@@ -877,236 +508,11 @@ private String buildPrompt(Question question) {
     return prompt.toString();
 }
 
-
-private String correctKnownMisclassification(
-        Question question,
-        String topic
-) {
-    if (question == null || topic == null) {
-        return topic;
-    }
-
-    String subject = normalizeText(question.getSubject());
-    String normalizedTopic = normalizeText(topic);
-
-    String questionText = normalizeText(
-            orEmpty(question.getTitle()) + " "
-            + orEmpty(question.getContext()) + " "
-            + orEmpty(question.getAlternativesIntroduction())
-    );
-
-    boolean isNatureQuestion =
-            subject.equals("ciencias natureza");
-
-    boolean isWaveIntensityQuestion =
-            questionText.contains("bluetooth")
-            && questionText.contains("ondas eletromagneticas")
-            && questionText.contains("intensidade")
-            && questionText.contains("potencia por unidade de area");
-
-    boolean incorrectlyClassifiedAsElectrochemistry =
-            normalizedTopic.contains("eletroquimica");
-
-    if (isNatureQuestion
-            && isWaveIntensityQuestion
-            && incorrectlyClassifiedAsElectrochemistry) {
-
-        log.warn(
-                "Corrigindo classificação da questão {}: "
-                + "'{}' -> 'Potência e intensidade de ondas eletromagnéticas'",
-                question.getId(),
-                topic
-        );
-
-        return "Potência e intensidade de ondas eletromagnéticas";
-    }
-
-    return topic;
-}    
-
-private String buildCorrectAlternativeText(Question question) {
-    if (question.getAlternatives() == null) {
-        return "Alternativa correta não identificada.";
-    }
-
-    return question.getAlternatives().stream()
-            .filter(alternative ->
-                    Boolean.TRUE.equals(alternative.getCorrect()))
-            .map(Alternative::getText)
-            .filter(Objects::nonNull)
-            .findFirst()
-            .orElse("Alternativa correta não identificada.");
-}
-
-private boolean isGenericLanguageTopic(String topic) {
-    if (topic == null || topic.isBlank()) {
-        return true;
-    }
-
-    String normalized = normalizeText(topic)
-            .replaceAll("\\s+", " ")
-            .trim();
-
-    return normalized.equals("linguagens")
-            || normalized.equals("interpretacao textual")
-            || normalized.equals("interpretacao de texto")
-            || normalized.equals("interpretacao de textos")
-            || normalized.equals("interpretacao de texto e efeitos de sentido")
-            || normalized.equals("interpretacao textual e efeitos de sentido")
-            || normalized.equals("interpretacao de texto e generos textuais")
-            || normalized.equals("interpretacao de texto e relacionamento entre textos")
-            || normalized.equals("compreensao textual")
-            || normalized.equals("compreensao de texto")
-            || normalized.equals("interpretacao de texto literario")
-            || normalized.equals("interpretacao de generos textuais")
-            || normalized.equals("caracterizacao de personagens e argumentacao")
-            || normalized.equals("efeitos de sentido")
-            || normalized.equals("efeito de sentido")
-            || normalized.equals("recursos expressivos")
-            || normalized.equals("construcao de sentidos")
-            || normalized.equals("identificacao da ideia central")
-            || normalized.equals("leitura e interpretacao")
-            || normalized.equals("interpretacao e compreensao textual")
-            || normalized.equals("analise textual")
-            || normalized.equals("analise de texto")
-            || normalized.equals("linguagem e interpretacao")
-            || normalized.equals("recursos linguisticos")
-            || normalized.equals("analise de efeitos de sentido");
-}
-
-private boolean isTopicCompatible(String subject, String topic) {
-    String normalizedSubject = normalizeText(subject);
-    String normalizedTopic = normalizeText(topic);
-
-    if (normalizedSubject.isBlank() || normalizedTopic.isBlank()) {
-        return false;
-    }
-
-    if (normalizedSubject.contains("linguagens")) {
-        return !isGenericLanguageTopic(topic);
-    }
-
-    if (normalizedSubject.contains("matematica")) {
-        return containsAny(normalizedTopic,
-                "algebra",
-                "geometria",
-                "estatistica",
-                "probabilidade",
-                "porcentagem",
-                "funcao",
-                "equacao",
-                "proporcionalidade",
-                "razao",
-                "regra de tres",
-                "analise combinatoria",
-                "matematica financeira",
-                "unidades de medida",
-                "area",
-                "volume",
-                "perimetro",
-                "trigonometria",
-                "progressao",
-                "interpretacao de graficos",
-                "interpretacao de tabelas");
-    }
-
-    if (normalizedSubject.contains("natureza")) {
-        return containsAny(normalizedTopic,
-                "fisica",
-                "quimica",
-                "biologia",
-                "mecanica",
-                "termodinamica",
-                "eletricidade",
-                "ondas",
-                "optica",
-                "energia",
-                "ecologia",
-                "genetica",
-                "evolucao",
-                "citologia",
-                "fisiologia",
-                "estequiometria",
-                "solucoes",
-                "eletroquimica",
-                "quimica organica",
-                "reacoes quimicas",
-                "meio ambiente",
-                "cadeia alimentar",
-                "ciclos biogeoquimicos",
-                "saude",
-                "microbiologia");
-    }
-
-    if (normalizedSubject.contains("humanas")) {
-        return containsAny(normalizedTopic,
-                "historia",
-                "geografia",
-                "filosofia",
-                "sociologia",
-                "politica",
-                "cidadania",
-                "democracia",
-                "globalizacao",
-                "urbanizacao",
-                "industrializacao",
-                "cartografia",
-                "territorio",
-                "espaco geografico",
-                "meio ambiente",
-                "desigualdade social",
-                "movimentos sociais",
-                "cultura",
-                "trabalho",
-                "economia",
-                "colonizacao",
-                "escravidao",
-                "ditadura",
-                "direitos humanos",
-                "relacoes de poder",
-                "migracao",
-                "populacao");
-    }
-
-    // Matérias não mapeadas: não bloquear automaticamente.
-    return true;
-}
-
-private boolean containsAny(String text, String... terms) {
-    for (String term : terms) {
-        String normalizedTerm = normalizeText(term);
-
-        if (java.util.regex.Pattern
-                .compile("(?<!\\p{L})"
-                        + java.util.regex.Pattern.quote(normalizedTerm)
-                        + "(?!\\p{L})")
-                .matcher(text)
-                .find()) {
-
-            log.info("Termo encontrado: '{}' dentro de '{}'",
-                    normalizedTerm, text);
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
-private String normalizeText(String text) {
-    if (text == null) {
-        return "";
-    }
-
-    return Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replaceAll("\\p{M}", "")
-            .toLowerCase(Locale.ROOT)
-            .replace('-', ' ')
-            .trim()
-            .replaceAll("\\s+", " ");
-}
-
     private String normalizeDifficulty(String difficulty) {
+    if (difficulty == null || difficulty.isBlank()) {
+        return "Não classificada";
+    }
+
         return switch (difficulty.trim().toLowerCase(Locale.ROOT)) {
             case "fácil", "facil", "easy" -> "Fácil";
             case "média", "media", "médio", "medio", "medium" -> "Média";

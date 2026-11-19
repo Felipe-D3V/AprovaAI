@@ -44,6 +44,10 @@ public class User implements UserDetails {
 
     private String level;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean diagnosticCompleted = false;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -69,6 +73,10 @@ public class User implements UserDetails {
 
         if (level == null) {
             level = "BEGINNER";
+        }
+
+        if (diagnosticCompleted == null) {
+            diagnosticCompleted = false;
         }
 
         if (tokenVersion == null) {

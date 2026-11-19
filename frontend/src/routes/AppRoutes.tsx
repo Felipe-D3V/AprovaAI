@@ -15,120 +15,125 @@ import PrivateRoute from "./PrivateRoute";
 import History from "../pages/History/History";
 import QuestionReview from "../pages/QuestionReview/QuestionReview";
 
-export default function AppRoutes(){
-
-    return(
+export default function AppRoutes() {
+    return (
         <BrowserRouter>
+            <Routes>
+                <Route
+                    path="/"
+                    element={<Home />}
+                />
 
-           <Routes>
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
 
-    <Route 
-        path="/" 
-        element={<Home/>}
-    />
+                <Route
+                    path="/register"
+                    element={<Register />}
+                />
 
-    <Route 
-        path="/login" 
-        element={<Login/>}
-    />
+                {/* Diagnóstico inicial obrigatório */}
+                <Route
+                    path="/diagnostic"
+                    element={
+                        <PrivateRoute allowPendingDiagnostic>
+                            <Diagnostic />
+                        </PrivateRoute>
+                    }
+                />
 
-    <Route 
-        path="/register" 
-        element={<Register/>}
-    />
+                <Route
+                    path="/diagnostic-result"
+                    element={
+                        <PrivateRoute allowPendingResult>
+                            <DiagnosticResult />
+                        </PrivateRoute>
+                    }
+                />
 
-    <Route 
-        path="/diagnostic" 
-        element={<Diagnostic/>}
-    />
+                <Route
+                    path="/dashboard"
+                    element={
+                        <PrivateRoute>
+                            <Dashboard />
+                        </PrivateRoute>
+                    }
+                />
 
-    <Route 
-        path="/diagnostic-result" 
-        element={<DiagnosticResult/>}
-    />
+                <Route
+                    path="/study-plan"
+                    element={
+                        <PrivateRoute>
+                            <StudyPlan />
+                        </PrivateRoute>
+                    }
+                />
 
-    <Route
-    path="/dashboard"
-    element={
-        <PrivateRoute>
-            <Dashboard />
-        </PrivateRoute>
-    }
-/>
+                <Route
+                    path="/questions"
+                    element={
+                        <PrivateRoute>
+                            <Questions />
+                        </PrivateRoute>
+                    }
+                />
 
-    <Route
-    path="/study-plan"
-    element={
-    <PrivateRoute>
-        <StudyPlan />
-    </PrivateRoute>}
-/>
+                <Route
+                    path="/history"
+                    element={
+                        <PrivateRoute>
+                            <History />
+                        </PrivateRoute>
+                    }
+                />
 
-<Route
-    path="/questions"
-    element={
-        <PrivateRoute>
-            <Questions />
-        </PrivateRoute>
-    }
-/>
+                <Route
+                    path="/questions/:id"
+                    element={
+                        <PrivateRoute>
+                            <QuestionReview />
+                        </PrivateRoute>
+                    }
+                />
 
-<Route
-    path="/history"
-    element={
-        <PrivateRoute>
-            <History />
-        </PrivateRoute>
-    }
-></Route>
+                <Route
+                    path="/questions/:id/solve"
+                    element={
+                        <PrivateRoute>
+                            <Questions />
+                        </PrivateRoute>
+                    }
+                />
 
-<Route
-    path="/questions/:id"
-    element={
-        <PrivateRoute>
-            <QuestionReview />
-        </PrivateRoute>
-    }
-/>
+                <Route
+                    path="/statistics"
+                    element={
+                        <PrivateRoute>
+                            <Statistics />
+                        </PrivateRoute>
+                    }
+                />
 
-<Route
-    path="/questions/:id/solve"
-    element={
-        <PrivateRoute>
-            <Questions />
-        </PrivateRoute>
-    }
-/>
+                <Route
+                    path="/profile"
+                    element={
+                        <PrivateRoute>
+                            <Profile />
+                        </PrivateRoute>
+                    }
+                />
 
-<Route
-    path="/statistics"
-    element={
-        <PrivateRoute>
-            <Statistics />
-        </PrivateRoute>
-    }
-/>
-
-<Route
-    path="/profile"
-    element={
-        <PrivateRoute>
-            <Profile />
-        </PrivateRoute>
-    }
-/>
-
-<Route
-    path="/settings"
-    element={
-        <PrivateRoute>
-            <Settings />
-        </PrivateRoute>
-    }
-/>
-
-</Routes>
-
+                <Route
+                    path="/settings"
+                    element={
+                        <PrivateRoute>
+                            <Settings />
+                        </PrivateRoute>
+                    }
+                />
+            </Routes>
         </BrowserRouter>
-    )
+    );
 }

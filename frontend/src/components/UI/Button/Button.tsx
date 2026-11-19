@@ -26,7 +26,10 @@ export default function Button({
   return (
     <button
       type={type}
-      onClick={onClick}
+      onClick={() => {
+      console.log("BOTÃO CLICADO");
+      onClick?.();
+}}
       disabled={disabled}
       className={`
         ${base}

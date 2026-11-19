@@ -17,6 +17,7 @@ public class UserMapper {
                 .avatar(user.getAvatar())
                 .targetScore(user.getTargetScore())
                 .level(user.getLevel())
+                .diagnosticCompleted(user.getDiagnosticCompleted())
                 .build();
 
     }

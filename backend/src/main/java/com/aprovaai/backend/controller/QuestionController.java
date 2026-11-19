@@ -1,6 +1,7 @@
 package com.aprovaai.backend.controller;
 
 import com.aprovaai.backend.dto.request.AnswerQuestionRequest;
+import com.aprovaai.backend.dto.request.CompleteDiagnosticRequest;
 import com.aprovaai.backend.dto.request.CreateQuestionRequest;
 import com.aprovaai.backend.dto.response.AnswerQuestionResponse;
 import com.aprovaai.backend.dto.response.QuestionAttemptResponse;
@@ -72,6 +73,18 @@ public ResponseEntity<String> teste() {
                 )
         );
     }
+
+    @GetMapping("/diagnostic")
+        public ResponseEntity<List<QuestionResponse>> getDiagnostic(
+        Authentication authentication
+        ) {
+
+    return ResponseEntity.ok(
+            questionService.getDiagnosticQuestions(
+                    authentication
+            )
+    );
+}
 
     @GetMapping("/wrong")
     public ResponseEntity<List<QuestionResponse>> getWrongQuestions(
@@ -158,5 +171,19 @@ public ResponseEntity<?> reclassifyQuestion(
     return ResponseEntity.ok(
             "Questões importadas: " + imported
     );
+}
+
+@PostMapping("/diagnostic/complete")
+public ResponseEntity<Void> completeDiagnostic(
+        @RequestBody CompleteDiagnosticRequest request,
+        Authentication authentication
+) {
+
+    questionAttemptService.completeDiagnostic(
+            request.getQuestionIds(),
+            authentication
+    );
+
+    return ResponseEntity.noContent().build();
 }
 }

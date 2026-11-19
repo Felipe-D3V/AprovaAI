@@ -19,4 +19,6 @@ public class UserResponse {
 
     private String level;
 
+    private Boolean diagnosticCompleted;
+
 }

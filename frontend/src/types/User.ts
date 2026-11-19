@@ -15,4 +15,6 @@ export interface User {
     progress: number;
 
     avatar: string;
+
+    diagnosticCompleted: boolean;
 }

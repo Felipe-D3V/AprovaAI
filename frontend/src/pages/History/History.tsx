@@ -63,9 +63,6 @@ export default function History() {
             attempt => attempt.correct
         ).length;
 
-    const wrongAnswers =
-        history.length - correctAnswers;
-
     const accuracy =
         history.length === 0
             ? 0

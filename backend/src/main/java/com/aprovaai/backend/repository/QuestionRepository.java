@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import com.aprovaai.backend.entity.User;
+import com.aprovaai.backend.entity.QuestionAttempt;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -52,5 +55,18 @@ public interface QuestionRepository
         """)
     Optional<Question> findByIdWithAlternatives(
             @Param("id") Long id
+    );
+
+    @Query("""
+        SELECT DISTINCT q
+        FROM Question q
+        LEFT JOIN FETCH q.alternatives
+        WHERE q.subject = :subject
+          AND q.difficulty = :difficulty
+        ORDER BY q.id ASC
+        """)
+    List<Question> findDiagnosticCandidates(
+            @Param("subject") String subject,
+            @Param("difficulty") String difficulty
     );
 }

@@ -15,6 +15,15 @@ export interface QuestionFilters {
     search?: string;
 }
 
+export const getDiagnosticQuestions = async (): Promise<Question[]> => {
+
+    const response = await api.get<Question[]>(
+        "/questions/diagnostic"
+    );
+
+    return response.data;
+};
+
 
 export const getQuestions = async (
     page: number = 0,
@@ -89,4 +98,14 @@ export const getQuestionById = async (
         );
 
     return response.data;
+};
+
+export const completeDiagnostic = async (
+    questionIds: number[]
+): Promise<void> => {
+
+    await api.post("/questions/diagnostic/complete", {
+        questionIds
+    });
+
 };

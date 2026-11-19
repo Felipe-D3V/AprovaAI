@@ -13,11 +13,14 @@ import com.aprovaai.backend.repository.UserRepository;
 import com.aprovaai.backend.dto.response.QuestionResponse;
 import com.aprovaai.backend.mapper.QuestionMapper;
 
+
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -146,5 +149,50 @@ public class QuestionAttemptService {
 
     
     }
+
+    
+    @Transactional
+    public void completeDiagnostic(
+            List<Long> questionIds,
+            Authentication authentication
+    ) {
+        User user = userRepository.findByEmail(
+                authentication.getName()
+        ).orElseThrow(() ->
+                new RuntimeException("Usuário não encontrado.")
+        );
+
+        if (Boolean.TRUE.equals(user.getDiagnosticCompleted())) {
+            return;
+        }
+
+        if (
+                questionIds == null ||
+                questionIds.size() != 20 ||
+                questionIds.stream().distinct().count() != 20
+        ) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O diagnóstico deve conter 20 questões diferentes."
+            );
+        }
+
+        long answeredQuestions =
+                questionAttemptRepository.countAnsweredQuestions(
+                        user,
+                        questionIds
+                );
+
+        if (answeredQuestions != 20) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Você precisa responder todas as questões do diagnóstico."
+            );
+        }
+
+        user.setDiagnosticCompleted(true);
+        userRepository.save(user);
+    }
+
     
 }

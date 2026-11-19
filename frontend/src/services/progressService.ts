@@ -1,9 +1,9 @@
 import api from "../api/api";
-import type { Progress } from "../types/Progress";
+import type { ProgressResponse } from "../types/Progress";
 
-export const getProgress = async (): Promise<Progress> => {
+export const getProgress = async (): Promise<ProgressResponse> => {
 
-    const response = await api.get<Progress>(
+    const response = await api.get<ProgressResponse>(
         "/users/me/progress"
     );
 

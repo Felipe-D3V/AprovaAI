@@ -1,4 +1,4 @@
-import Card from "../UI/Card/Card";
+import Card from "../../UI/Card/Card";
 import Alternative from "./Alternative";
 
 

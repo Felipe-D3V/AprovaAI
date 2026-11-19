@@ -14,7 +14,7 @@ import StudyProgress from "../../components/Dashboard/StudyProgress";
 import { useAuth } from "../../contexts/AuthContext";
 import QuickActions from "../../components/Dashboard/QuickActions";
 import AuthLayout from "../../components/Layout/AuthLayout/AuthLayout";
-import type { Progress } from "../../types/Progress";
+import type { ProgressResponse } from "../../types/Progress";
 
 
 import {
@@ -81,7 +81,7 @@ export default function Dashboard(){
 
 }, []);
 
-    const [progress, setProgress] = useState<Progress | null>(null);
+    const [progress, setProgress] = useState<ProgressResponse | null>(null);
     const { user } = useAuth();
 
     const levelNames: Record<string, string> = {

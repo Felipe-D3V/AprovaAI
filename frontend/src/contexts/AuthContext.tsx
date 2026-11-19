@@ -26,7 +26,7 @@ interface AuthContextType {
 }
 
 
-const AuthContext =
+export const AuthContext =
     createContext<AuthContextType | undefined>(undefined);
 
 

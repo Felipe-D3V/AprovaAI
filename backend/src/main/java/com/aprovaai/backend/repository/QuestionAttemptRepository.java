@@ -36,4 +36,15 @@ public interface QuestionAttemptRepository
     WHERE qa.user = :user
     """)
     List<Long> findAnsweredQuestionIds(@Param("user") User user);
+
+    @Query("""
+    SELECT COUNT(DISTINCT qa.question.id)
+    FROM QuestionAttempt qa
+    WHERE qa.user = :user
+      AND qa.question.id IN :questionIds
+    """)
+long countAnsweredQuestions(
+        @Param("user") User user,
+        @Param("questionIds") List<Long> questionIds
+);
 }

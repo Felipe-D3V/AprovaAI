@@ -7,6 +7,11 @@ import com.aprovaai.backend.dto.request.CreateAlternativeRequest;
 import com.aprovaai.backend.dto.request.CreateQuestionRequest;
 import com.aprovaai.backend.dto.response.QuestionPageResponse;
 import com.aprovaai.backend.dto.response.QuestionResponse;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+
+import java.util.ArrayList;
+import java.util.Collections;
 
 import com.aprovaai.backend.entity.Alternative;
 import com.aprovaai.backend.entity.Question;
@@ -235,4 +240,76 @@ public QuestionPageResponse find(
 
         return imported;
     }
+
+@Transactional(readOnly = true)
+public List<QuestionResponse> getDiagnosticQuestions(
+        Authentication authentication
+) {
+
+    User user = userRepository.findByEmail(
+            authentication.getName()
+    ).orElseThrow(() ->
+            new RuntimeException("Usuário não encontrado.")
+    );
+
+    List<String> subjects = List.of(
+            "ciencias-humanas",
+            "ciencias-natureza",
+            "linguagens",
+            "matematica"
+    );
+
+    List<QuestionResponse> diagnosticQuestions =
+            new ArrayList<>();
+
+    for (String subject : subjects) {
+        diagnosticQuestions.addAll(
+                getQuestionsByDifficulty(
+                        subject,
+                        "Média",
+                        5
+                )
+        );
+    }
+
+    Collections.shuffle(diagnosticQuestions);
+
+    return diagnosticQuestions;
+}
+
+private List<QuestionResponse> getQuestionsByDifficulty(
+        String subject,
+        String difficulty,
+        int quantity
+) {
+
+
+    List<Question> candidates =
+        new ArrayList<>(
+                questionRepository.findDiagnosticCandidates(
+                        subject,
+                        difficulty
+                )
+        );
+
+    if (candidates.size() < quantity) {
+
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Não há questões suficientes para o diagnóstico. "
+                        + "Matéria: " + subject
+                        + ", dificuldade: " + difficulty
+                        + ". Necessárias: " + quantity
+                        + ", disponíveis: " + candidates.size()
+        );
+    }
+
+    Collections.shuffle(candidates);
+
+    return candidates
+            .subList(0, quantity)
+            .stream()
+            .map(QuestionMapper::toResponse)
+            .toList();
+}
 }

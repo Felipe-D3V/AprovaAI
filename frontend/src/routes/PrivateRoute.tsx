@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 interface Props {
     children: ReactNode;
+    allowPendingDiagnostic?: boolean;
+    allowPendingResult?: boolean;
 }
 
 export default function PrivateRoute({
-    children
+    children,
+    allowPendingDiagnostic = false,
+    allowPendingResult = false
 }: Props) {
 
     const { user } = useAuth();
@@ -17,6 +21,20 @@ export default function PrivateRoute({
         return <Navigate to="/login" replace />;
     }
 
-    return children;
+    if (
+    !user.diagnosticCompleted &&
+    !allowPendingDiagnostic &&
+    !allowPendingResult
+) {
+    return <Navigate to="/diagnostic" replace />;
+}
 
+    if (
+        user.diagnosticCompleted &&
+        allowPendingDiagnostic
+    ) {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    return children;
 }

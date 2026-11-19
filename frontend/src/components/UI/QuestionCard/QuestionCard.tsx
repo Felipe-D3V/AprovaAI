@@ -157,7 +157,7 @@ export default function QuestionCard({
 
                 {question.alternativesIntroduction && (
 
-                    <p className="
+                    <div className="
                         mt-4
                         font-medium
                         text-gray-800
@@ -184,7 +184,7 @@ export default function QuestionCard({
 >
                         {question.alternativesIntroduction}
                         </ReactMarkdown>
-                    </p>
+                    </div>
 
                 )}
 
@@ -193,7 +193,7 @@ export default function QuestionCard({
 
             <div className="space-y-3">
 
-                {question.alternatives.map(
+                {(question.alternatives ?? []).map(
                     (option, index) => (
 
                         <button
